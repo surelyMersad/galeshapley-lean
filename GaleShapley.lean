@@ -14,3 +14,4 @@ import GaleShapley.Incomplete.Existence
 import GaleShapley.Incomplete.RuralHospitals
 import GaleShapley.Incomplete.Padding
 import GaleShapley.Incomplete.Algorithm
+import GaleShapley.Incomplete.Example3x3
