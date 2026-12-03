@@ -7,3 +7,4 @@ import GaleShapley.Matching
 import GaleShapley.Optimality
 import GaleShapley.StableLattice
 import GaleShapley.TwoStableMatchings
+import GaleShapley.Example3x3
