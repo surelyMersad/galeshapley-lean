@@ -8,3 +8,5 @@ import GaleShapley.Optimality
 import GaleShapley.StableLattice
 import GaleShapley.TwoStableMatchings
 import GaleShapley.Example3x3
+import GaleShapley.Incomplete.Basic
+import GaleShapley.Incomplete.RuralHospitals
