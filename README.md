@@ -5,7 +5,7 @@ We follow [Dumont's paper](https://www.mat.univie.ac.at/~slc/opapers/s23dumont.p
 
 An introduction to the subject can be found in Gale and Shapley's [original paper](https://www.jstor.org/stable/2312726). Many other sources have introductory material on the topic as well.
 
-We do not handle the case of incomplete preference lists. However, we do allow different cardinalities on the two sides, so matchings are implemented as partial functions `M → Option W`.
+The main library does not handle the case of incomplete preference lists. They are treated in `GaleShapley/Incomplete`, described in the section `Incomplete preference lists and a fixed-point existence proof`. The main library does allow different cardinalities on the two sides, so matchings are implemented as partial functions `M → Option W`.
 
 In the main library `GaleShapley`, only one proposer, arbitarily chosen using `choose`, proposes on each round. This gives maximal generality of the results, since it shows they do not depend on who proposes each round. For a computable implementation, see the `Computable Implementation` section.
 
@@ -39,6 +39,44 @@ It culminates with Conway's result that the set of stable matchings for a fixed 
 `mPref_stableCompleteLattice`: Construct the complete lattice mentioned above on the set of stable matchings, using the results from `GaleShapley.TwoStableMatchings`.
 
 `gsEqualsTop`: Yet another version of proposer optimality, saying that the stable matching given by the Gale-Shapley algorithm is the top element of the complete lattice. We derive the result in a straightforward way from the main result in `Optimality`.
+
+## Incomplete preference lists and a fixed-point existence proof
+
+These files build on the main library and reuse its definitions and theorems.
+
+#### GaleShapley.Incomplete.Basic
+
+Incomplete lists are modelled by keeping the complete rankings `Pref M W` and adding acceptability relations `mAcc : M → W → Prop` and `wAcc : W → M → Prop`. A matching is `isStableIncomplete` if it only pairs mutually acceptable agents and no mutually acceptable pair is unstable in the sense of the main library.
+
+`isStableIncomplete_complete`: when everyone is acceptable to everyone, this is `isStableMatching`.
+
+#### GaleShapley.Incomplete.RuralHospitals
+
+`ruralHospitalsM`, `ruralHospitalsW`: the rural hospitals theorem for one-to-one matching with incomplete lists. Any two stable matchings leave the same men single and the same women single.
+
+`sameSinglesM_of_ruralHospitals`, `sameSinglesW_of_ruralHospitals`: the complete-lists statements `sameSinglesM` and `sameSinglesW` of `GaleShapley.TwoStableMatchings`, obtained again as the special case.
+
+#### GaleShapley.Incomplete.Padding
+
+A market with incomplete lists is embedded in a market with complete lists by giving each man one dummy woman who stands for staying single, so the women become `W ⊕ M`. Stable matchings correspond in both directions (`liftMatching_stable`, `projMatching_stable`).
+
+#### GaleShapley.Incomplete.Algorithm
+
+`galeShapleyIncomplete`: the Gale-Shapley algorithm for incomplete lists, defined by running `galeShapley` on the padded market and projecting the result.
+- `galeShapleyIncompleteStable`: the result is stable. This follows from `galeShapleyGivesStableMatching`.
+- `proposerOptimalIncomplete`: the result is optimal for the proposing side among all stable matchings. This follows from `proposerOptimal`.
+
+#### GaleShapley.Fleiner
+
+`exists_isStableSet`: Fleiner's fixed-point theorem. Given two choice functions on a set of contracts that satisfy substitutability and consistency (`IsChoice`), a stable set of contracts exists (`IsStableSet`). The proof applies the Knaster-Tarski theorem (`OrderHom.lfp`) to a monotone map on sets of contracts. This file depends only on Mathlib.
+
+#### GaleShapley.Incomplete.Existence
+
+`exists_isStableIncomplete`, `exists_isStableMatching`: stable matchings exist, for incomplete and for complete lists. Both are obtained from `exists_isStableSet` with contracts `M × W`, without using the Gale-Shapley algorithm.
+
+#### GaleShapley.Example3x3 and GaleShapley.Incomplete.Example3x3
+
+A worked example with three men and three women. `stable_iff` lists its stable matchings (there are exactly two) and `galeShapley_toy` identifies the output of the algorithm. In a variant with one unacceptable pair, `man2_single` and `woman2_single` apply the rural hospitals theorem and `galeShapleyIncomplete_toy` identifies the output of the algorithm.
 
 ## Computable Implementation
 
